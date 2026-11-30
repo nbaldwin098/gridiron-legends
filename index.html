@@ -540,7 +540,7 @@ function incomplete(why){if(ball.st==='air')ball.st='loose';ball.kind='dead';G.l
 function tipBall(p,f){ball.vh=1.8+R()*3*f;ball.vx=ball.vx*.3+(R()-.5)*3;ball.vy=ball.vy*.3+(R()-.5)*3;ball.tipped=true;ball.noCatch=.14;ball.tried=new Set([p]);ball.near=new Map();ball.tgt=null;const pr=predictBall(1.1);ball.tx=pr.x;ball.ty=pr.y;sfx('catch');if(p.side==='D')ball.brokeBy=p}
 function tryCatch(p,d,reach){const diff=DIFF[G.diff];let dd=99,nq=null;for(const q of P)if(q.side==='D'&&q.stun<=0&&dist(q,p)<dd){dd=dist(q,p);nq=q}
  const bs=Math.hypot(ball.vx,ball.vy,ball.vh);
- let pc=.96-(G.wx&&!G.wx.dome&&G.wx.pr!=='clear'?.035:0)+p.hands*.003-(dd<2.3?(2.3-dd)*.2:0)-(ball.kind==='pass'&&ball.T>.9?(ball.T-.9)*.33:0)-Math.max(0,d/reach-.55)*.4-Math.max(0,bs-22)*.02-(ball.h>2.25?.12:0)-(ball.h<.45?.1:0)-(ball.tipped?.06:0)-ball.wob*.08-(p.stumble>0?.15:0);
+ let pc=.97-(G.wx&&!G.wx.dome&&G.wx.pr!=='clear'?.035:0)+p.hands*.003-(dd<2.3?(2.3-dd)*.2:0)-(ball.kind==='pass'&&ball.T>.9?(ball.T-.9)*.4:0)-Math.max(0,d/reach-.55)*.4-Math.max(0,bs-22)*.02-(ball.h>2.25?.12:0)-(ball.h<.45?.1:0)-(ball.tipped?.06:0)-ball.wob*.08-(p.stumble>0?.15:0);
  if(G.user>=0)pc+=p.ti===G.user?diff.ct:-diff.ct;
  if(window.__dbg)__dbg.push(['c',p.role,+pc.toFixed(2),+(d/reach).toFixed(2),+dd.toFixed(1),+bs.toFixed(1),+ball.h.toFixed(2)]);
  if(R()<clamp(pc,.05,.97)){if(p.x<0||p.x>FW||p.y>110){incomplete('Caught out of bounds');return true}if(d/reach>.68){p.diveC=.55;p.vx*=.5;p.vy*=.5;puff(p.x,p.y);scuff(p.x,p.y,p.face,1.2);chy('Diving grab!')}catchBy(p,false);return true}
@@ -761,7 +761,7 @@ function engage(dt){const run=G.oc.k==='run'||G.blockAll;
    const Pd=(d.str*.6+d.tck*.2)*d.mass/250,Pb=(b.blk*.65+b.str*.35)*b.mass/250,net=(Pd-Pb)/(Pd+Pb);let px,py;
    if(net>0){px=ux*net*3.2;py=uy*net*3.2}else if(!run&&!open){px=py=0}else{const nx=d.x-b.x,ny=d.y-b.y,nl=Math.hypot(nx,ny)||1;px=nx/nl*-net*3.2;py=ny/nl*-net*3.2}
    d.dvx+=px;d.dvy+=py;b.dvx+=px;b.dvy+=py;
-   if(R()<((run?.1:.146+G.pt*.052+Math.max(0,G.pt-2.1)*.3)+(d.str-b.blk)*.012+(open?.45:0)+(run&&!open?(b.role!=='OL'?.55:G.oc.hb==='draw'?.05:.22):0))*dt*(run&&!open?.8:1)){d.free=run||open?1:1.6;if(!open&&!G.flag&&!G.special&&b.side==='O'&&R()<HOLDP){G.flag={team:'O',n:'Holding',yds:10,who:b};if(G.user>=0)chy('Flag on the play')}const s=R()<.5?-1:1;d.vx+=s*2.6;d.vy+=(R()-.3)*1.5;b.stumble=.25;if(!run&&!open&&G.qb){const qx=G.qb.x-d.x,qy=G.qb.y-d.y,ql=Math.hypot(qx,qy)||1;d.vx+=qx/ql*2;d.vy+=qy/ql*2}}}}}
+   if(R()<((run?.1:.141+G.pt*.05+Math.max(0,G.pt-2.1)*.3)+(d.str-b.blk)*.012+(open?.45:0)+(run&&!open?(b.role!=='OL'?.55:G.oc.hb==='draw'?.05:.22):0))*dt*(run&&!open?.8:1)){d.free=run||open?1:1.6;if(!open&&!G.flag&&!G.special&&b.side==='O'&&R()<HOLDP){G.flag={team:'O',n:'Holding',yds:10,who:b};if(G.user>=0)chy('Flag on the play')}const s=R()<.5?-1:1;d.vx+=s*2.6;d.vy+=(R()-.3)*1.5;b.stumble=.25;if(!run&&!open&&G.qb){const qx=G.qb.x-d.x,qy=G.qb.y-d.y,ql=Math.hypot(qx,qy)||1;d.vx+=qx/ql*2;d.vy+=qy/ql*2}}}}}
 /* tackles: closing momentum, angle of contact and strength decide big hit, wrap-up or broken tackle */
 function tackles(c,dt){const diff=DIFF[G.diff];
  if(c.wrap){const w=c.wrap,d=w.by;w.t+=dt;w.roll-=dt;
@@ -1530,7 +1530,7 @@ function render(dt){ctx.setTransform(DPR,0,0,DPR,0,0);
   else if(q.cf){ctx.save();ctx.translate(P0[0],P0[1]);ctx.rotate(q.rot);ctx.fillRect(-K*.12,-K*.07,K*.24,K*.14);ctx.restore()}
   else{ctx.beginPath();ctx.arc(P0[0],P0[1],Math.max(1,q.s*K*.7),0,7);ctx.fill()}ctx.globalAlpha=1}
  drawPosts9(-10);
- grade11();drawWx11(dt);
+ grade11();light15();drawWx11(dt);
  /* lens: light haze from the top + broadcast vignette */
  const hz=ctx.createLinearGradient(0,0,0,H*.35);hz.addColorStop(0,'rgba(255,248,225,.10)');hz.addColorStop(1,'rgba(255,248,225,0)');ctx.fillStyle=hz;ctx.fillRect(0,0,W,H*.35);
  const vg=ctx.createRadialGradient(W/2,H*.55,Math.min(W,H)*.4,W/2,H*.55,Math.max(W,H)*.78);vg.addColorStop(0,'rgba(0,0,0,0)');vg.addColorStop(1,'rgba(0,0,0,.5)');ctx.fillStyle=vg;ctx.fillRect(0,0,W,H);
@@ -1836,6 +1836,29 @@ function drawDefArt14(){const g=G,dc=g.dc;if(!dc)return;const z={c2:[[-16,4],[16
  for(const p of rushers){const ex=lerp(p.x,qb.x,.45),ey=g.los-3.2,A=pj(p.x,p.y-.5,.03),B=pj(ex,ey,.03);if(!A||!B)continue;const k=Math.max(2,A[2]*.13);ctx.strokeStyle='rgba(0,0,0,.35)';ctx.lineWidth=k+3;ctx.lineCap='round';ctx.beginPath();ctx.moveTo(A[0],A[1]);ctx.lineTo(B[0],B[1]);ctx.stroke();ctx.strokeStyle='#ff5c7a';ctx.lineWidth=k;ctx.stroke();
   const a=Math.atan2(B[1]-A[1],B[0]-A[0]),s=k*3;ctx.fillStyle='#ff5c7a';ctx.beginPath();ctx.moveTo(B[0]+Math.cos(a)*s,B[1]+Math.sin(a)*s);ctx.lineTo(B[0]+Math.cos(a+2.4)*s,B[1]+Math.sin(a+2.4)*s);ctx.lineTo(B[0]+Math.cos(a-2.4)*s,B[1]+Math.sin(a-2.4)*s);ctx.fill()}
  ctx.lineCap='butt'}
+
+/* ===== v15: broadcast stadium lighting: light-bank bloom, shafts, anamorphic streaks, key light on the play ===== */
+let LT15=0;
+function light15(){const w=WX();if(!G&&!demoT)return;LT15+=1/60;const night=w.sky==='night',dusk=w.sky==='dusk',dome=w.sky==='dome',day=w.sky==='day';
+ ctx.save();ctx.globalCompositeOperation='lighter';
+ const bx=G?(ball.st==='held'&&ball.holder?ball.holder.x:ball.x):MID,by=G?(ball.st==='held'&&ball.holder?ball.holder.y:ball.y):50;
+ // key light pool on the play
+ const kp=pj(bx,by,0);if(kp&&!day){const r=Math.max(W,H)*.42,g=ctx.createRadialGradient(kp[0],kp[1],0,kp[0],kp[1],r);g.addColorStop(0,night?'rgba(255,246,220,.17)':'rgba(255,236,205,.1)');g.addColorStop(.5,'rgba(255,246,220,.04)');g.addColorStop(1,'rgba(255,246,220,0)');ctx.fillStyle=g;ctx.fillRect(kp[0]-r,kp[1]-r,r*2,r*2)}
+ if(!day){const rain=w.pr!=='clear',zH=dome?40:34,amp=night?1:dusk?.6:.5;
+  const BK=[[-16,by+42,-1],[-16,by+70,-1],[FW+16,by+42,1],[FW+16,by+70,1],[MID-14,by+92,0],[MID+14,by+92,0]];for(const [tx,ty,side] of BK){const T0=pj(tx,ty,zH*.65);if(!T0||T0[1]>H*.62||T0[0]<-W*.25||T0[0]>W*1.25)continue;const off=T0[1]<6,T=[clamp(T0[0],-W*.05,W*1.05),off?Math.max(-30,T0[1]*.08):T0[1],T0[2]];
+   const s=Math.max(.5,Math.min(1.4,T[2]/9))*(off?1.35:1),fl=.92+Math.sin(LT15*7+ty)*.04+Math.sin(LT15*13.7+tx)*.03;
+   // shaft toward the field
+   const F=pj(MID+side*-8,by+8,0);if(F&&(night||rain)){const sw=60*s;const g=ctx.createLinearGradient(T[0],T[1],F[0],F[1]);g.addColorStop(0,`rgba(255,248,226,${(rain?.12:.075)*amp})`);g.addColorStop(1,'rgba(255,248,226,0)');ctx.fillStyle=g;ctx.beginPath();ctx.moveTo(T[0]-sw*.25,T[1]);ctx.lineTo(T[0]+sw*.25,T[1]);ctx.lineTo(F[0]+sw*2.2,F[1]);ctx.lineTo(F[0]-sw*2.2,F[1]);ctx.closePath();ctx.fill()}
+   // bloom
+   const br=90*s*fl,g2=ctx.createRadialGradient(T[0],T[1],0,T[0],T[1],br);g2.addColorStop(0,`rgba(255,252,240,${(off?.5:.75)*amp})`);g2.addColorStop(.12,`rgba(255,245,215,${.35*amp})`);g2.addColorStop(1,'rgba(255,240,200,0)');ctx.fillStyle=g2;ctx.fillRect(T[0]-br,T[1]-br,br*2,br*2);
+   // anamorphic streak
+   const sl=260*s,g3=ctx.createLinearGradient(T[0]-sl,0,T[0]+sl,0);g3.addColorStop(0,'rgba(140,190,255,0)');g3.addColorStop(.5,`rgba(185,215,255,${.32*amp*fl})`);g3.addColorStop(1,'rgba(140,190,255,0)');ctx.fillStyle=g3;ctx.fillRect(T[0]-sl,T[1]-1.2*s,sl*2,2.4*s);
+   // star cross
+   ctx.strokeStyle=`rgba(255,255,255,${.5*amp})`;ctx.lineWidth=1;const sc=22*s;ctx.beginPath();ctx.moveTo(T[0]-sc*.5,T[1]-sc*.5);ctx.lineTo(T[0]+sc*.5,T[1]+sc*.5);ctx.moveTo(T[0]+sc*.5,T[1]-sc*.5);ctx.lineTo(T[0]-sc*.5,T[1]+sc*.5);ctx.stroke()}}
+ else if(w.pr==='clear'){// day: sun flare ghosts across the frame
+  const sx=W*.86,sy=-H*.04,g=ctx.createRadialGradient(sx,sy,0,sx,sy,W*.28);g.addColorStop(0,'rgba(255,250,230,.42)');g.addColorStop(1,'rgba(255,250,230,0)');ctx.fillStyle=g;ctx.fillRect(sx-W*.3,0,W*.6,W*.3);
+  const cx=W*.5,cy=H*.5;for(const [t,r,a,c] of[[.35,38,.06,'255,220,160'],[.62,18,.08,'160,220,255'],[1.25,64,.045,'255,190,140'],[1.5,26,.06,'190,255,210']]){const x=sx+(cx-sx)*t*2,y=sy+(cy-sy)*t*2,gg=ctx.createRadialGradient(x,y,0,x,y,r);gg.addColorStop(0,`rgba(${c},${a})`);gg.addColorStop(.8,`rgba(${c},${a*.6})`);gg.addColorStop(1,`rgba(${c},0)`);ctx.fillStyle=gg;ctx.fillRect(x-r,y-r,r*2,r*2)}}
+ ctx.restore()}
 
 const demoT=makeTeams().sort(()=>R()-.5).slice(0,2);const demoCol=[teamCol(demoT[0],1),teamCol(demoT[1],0)];let lt=performance.now(),demoA=0;
 /* fixed-timestep simulation (120 Hz) so physics is identical at 30, 60 or 144 fps; hit-stop freezes the sim, not the camera */
